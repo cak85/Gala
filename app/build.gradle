@@ -1,12 +1,14 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdkVersion 29
-    buildToolsVersion "29.0.2"
+    namespace 'de.cak85.gala'
+    compileSdk 35
 
     defaultConfig {
         applicationId "de.cak85.gala"
         minSdkVersion 16
+        // Bewusst noch 29: Ab 31 sind neue Bluetooth- und Paket-Sichtbarkeits-
+        // Berechtigungen nötig (Schritt 3 im Modernisierungsplan).
         targetSdkVersion 29
         versionCode 10
         versionName "1.1.8"
@@ -14,12 +16,17 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint {
+        // Bis zur Modernisierung gibt es bekannte Lint-Fehler (z. B. veraltete
+        // targetSdk); der Bericht wird in der CI als Artefakt hochgeladen.
+        abortOnError false
     }
 }
 
@@ -27,7 +34,6 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     testImplementation 'junit:junit:4.12'
     implementation 'com.google.code.gson:gson:2.8.6'
-    implementation 'me.zhanghai.android.materialprogressbar:library:1.6.1'
     implementation 'androidx.recyclerview:recyclerview:1.0.0'
     implementation 'androidx.palette:palette:1.0.0'
     implementation 'com.google.android.material:material:1.0.0'

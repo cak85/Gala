@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest package="de.cak85.gala"
+<manifest
           xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.BLUETOOTH"/>
@@ -13,6 +13,7 @@
         android:theme="@style/AppTheme">
         <activity
             android:name=".launcher.GameListActivity"
+            android:exported="true"
             android:label="@string/app_name"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:theme="@style/AppTheme.NoActionBar">
@@ -24,6 +25,7 @@
         </activity>
         <activity
             android:name=".launcher.EditGamesActivity"
+            android:exported="false"
             android:screenOrientation="behind"
             android:parentActivityName=".launcher.GameListActivity"
             android:theme="@style/AppTheme.NoActionBar">
@@ -35,6 +37,7 @@
         </activity>
         <activity
             android:name=".preferences.PreferencesActivity"
+            android:exported="false"
             android:screenOrientation="behind"
             android:parentActivityName=".launcher.GameListActivity">
 
@@ -57,7 +60,9 @@
         </receiver>
         -->
 
-        <receiver android:name=".receivers.BluetoothDetectionReceiver">
+        <receiver
+            android:name=".receivers.BluetoothDetectionReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED"/>
             </intent-filter>
@@ -65,6 +70,7 @@
 
         <activity
             android:name=".launcher.DetailsActivity"
+            android:exported="false"
             android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="behind"
             android:parentActivityName=".launcher.GameListActivity">
