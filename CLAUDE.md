@@ -45,13 +45,18 @@ Wichtige Details:
 
 ## Build
 
-Toolchain (veraltet, Stand 2019):
-- Gradle Wrapper 5.6.2, Android Gradle Plugin 3.5.2
-- `compileSdk`/`targetSdk` 29, `minSdk` 16, Java 8
-- Repositories enthalten `jcenter()` (abgeschaltet) → Build schlägt heute
-  voraussichtlich beim Auflösen der Abhängigkeiten fehl.
+Toolchain:
+- Gradle Wrapper 8.9, Android Gradle Plugin 8.7.3, JDK 17
+- `compileSdk` 35, `targetSdk` **29** (bewusst, bis Schritt 3 erledigt ist), `minSdk` 16, Java 8
+- `android.nonFinalResIds=false` / `android.nonTransitiveRClass=false` in
+  `gradle.properties`, weil der Code `switch (R.id…)` nutzt
+- Lint bricht vorerst nicht ab (`abortOnError false`)
 
-Befehle (sobald der Build modernisiert ist):
+**CI:** `.github/workflows/android.yml` läuft bei jedem PR und Push auf `master`
+(`assembleDebug`, `test`, `lint`) und lädt Debug-APK und Lint-Bericht als
+Artefakte hoch.
+
+Befehle:
 ```
 ./gradlew assembleDebug     # Debug-APK → app/build/outputs/apk/debug/
 ./gradlew test              # Unit-Tests (aktuell keine vorhanden)
@@ -67,13 +72,9 @@ installiertem Android SDK können direkt bauen und im Emulator testen.
 ## Modernisierungsplan (offen)
 
 Vorgeschlagene Reihenfolge, jeweils als eigener PR:
-1. **Build lauffähig machen:** Gradle/AGP aktualisieren, `jcenter()` durch
-   `mavenCentral()`/`google()` ersetzen, `namespace` in `build.gradle`,
-   compile/targetSdk auf aktuellen Stand, `android:exported` im Manifest ergänzen,
-   Abhängigkeiten aktualisieren.
-2. **CI:** GitHub Actions-Workflow, der bei jedem PR `assembleDebug`, `lint` und
-   `test` ausführt und das APK als Artefakt anhängt.
-3. **Berechtigungen:** Bluetooth ab Android 12 (`BLUETOOTH_CONNECT`),
+1. ~~Build lauffähig machen~~ (erledigt, PR #4). Offen: Abhängigkeiten aktualisieren.
+2. ~~CI mit GitHub Actions~~ (erledigt, PR #4).
+3. **Berechtigungen + targetSdk anheben:** Bluetooth ab Android 12 (`BLUETOOTH_CONNECT`),
    Paket-Sichtbarkeit ab Android 11 (`<queries>` bzw. `QUERY_ALL_PACKAGES`) –
    ohne das findet die App installierte Spiele nicht mehr.
 4. **Spiele-Erkennung ersetzen:** statt Play-Store-Scraping
