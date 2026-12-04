@@ -31,7 +31,7 @@
             android:visibility="gone"
             android:layout_below="@+id/details_content_title"/>
 
-        <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+        <ProgressBar
             android:id="@+id/details_content_progressbar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
