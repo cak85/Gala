@@ -44,4 +44,14 @@
     <string name="pref_key_general_start_immediately_sum_false">Anklicken eines Spieleintrags öffnet eine Detailansicht.</string>
     <string name="pref_key_general_start_immediately_sum_true">Anklicken eines Spieleintrags startet sofort das Spiel.</string>
     <string name="pref_key_general_start_immediately_title">Anklickverhalten</string>
+    <string name="bluetooth_permission_denied">Ohne Bluetooth-Berechtigung kann GaLa die gekoppelten Geräte nicht sehen.</string>
+    <string name="overlay_permission_title">Automatischen Start erlauben</string>
+    <string name="overlay_permission_message">Android lässt GaLa beim Verbinden eines Controllers nur dann automatisch starten, wenn GaLa über anderen Apps eingeblendet werden darf. Wählen Sie in den Einstellungen GaLa in der Liste aus und erlauben Sie es. Ist die Option ausgegraut (APK manuell installiert), öffnen Sie zuerst App-Info → ⋮ → \&quot;Eingeschränkte Einstellungen zulassen\&quot;. Ohne diese Erlaubnis zeigt GaLa stattdessen eine Benachrichtigung an, die Sie antippen können.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="not_now">Später</string>
+    <string name="notification_channel_controller">Controller verbunden</string>
+    <string name="notification_controller_connected_title">%1$s verbunden</string>
+    <string name="notification_controller_connected_text">Tippen, um GaLa zu öffnen</string>
+    <string name="bluetooth_permission_missing_title">Automatischer Start ist inaktiv</string>
+    <string name="bluetooth_permission_missing_message">Die Bluetooth-Geräte-Erkennung ist eingeschaltet, aber GaLa fehlt eine Berechtigung, die Android inzwischen verlangt. Einstellungen öffnen, um sie zu erteilen?</string>
 </resources>

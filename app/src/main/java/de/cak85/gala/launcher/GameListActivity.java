@@ -98,7 +98,41 @@ public class GameListActivity extends AppCompatActivity {
         Toolbar mActionBarToolbar = findViewById(R.id.toolbar);
         setSupportActionBar(mActionBarToolbar);
         mActionBarToolbar.setTitle(getResources().getString(R.string.app_name));
+
+        if (savedInstanceState == null) {
+            checkBluetoothPermissionForDetection();
+        }
     }
+
+	/**
+	 * Wer die Bluetooth-Erkennung schon vor dem Update eingeschaltet hatte, braucht ab
+	 * Android 12 zusätzlich BLUETOOTH_CONNECT – sonst kommen keine Broadcasts mehr an.
+	 */
+	private void checkBluetoothPermissionForDetection() {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+			return;
+		}
+		SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences(this);
+		if (!sharedPref.getBoolean(getString(R.string.pref_key_bluetooth_detection_service),
+				false)) {
+			return;
+		}
+		if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+				== PackageManager.PERMISSION_GRANTED) {
+			return;
+		}
+		new AlertDialog.Builder(this)
+				.setTitle(R.string.bluetooth_permission_missing_title)
+				.setMessage(R.string.bluetooth_permission_missing_message)
+				.setPositiveButton(R.string.open_settings, new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						showPreferences(null);
+					}
+				})
+				.setNegativeButton(R.string.not_now, null)
+				.show();
+	}
 
     private void checkNewVersion() {
         if (isSpecificNewVersion()) {
