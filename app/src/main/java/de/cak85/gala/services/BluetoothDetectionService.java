@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.os.IBinder;
 import android.widget.Toast;
 
@@ -49,7 +50,12 @@ public class BluetoothDetectionService extends Service {
 		super.onCreate();
 		IntentFilter filter = new IntentFilter();
 		filter.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
-		registerReceiver(receiver, filter);
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			// Ab targetSdk 34 Pflicht: System-Broadcast, daher exportiert.
+			registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+		} else {
+			registerReceiver(receiver, filter);
+		}
 	}
 
 	@Override

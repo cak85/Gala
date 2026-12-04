@@ -50,7 +50,8 @@ Toolchain:
 - Gradle Wrapper 8.9, Android Gradle Plugin 8.7.3, JDK 17
 - `compileSdk` 35, `targetSdk` 35, `minSdk` 16, Java 8
 - Edge-to-Edge ist per `android:windowOptOutEdgeToEdgeEnforcement` im `AppTheme`
-  abgeschaltet (Layouts noch nicht angepasst)
+  abgeschaltet (Layouts noch nicht angepasst). **Achtung:** Ab targetSdk 36 wird das
+  ignoriert – vorher die Layouts auf Insets umstellen.
 - `android.nonFinalResIds=false` / `android.nonTransitiveRClass=false` in
   `gradle.properties`, weil der Code `switch (R.id…)` nutzt
 - Lint bricht vorerst nicht ab (`abortOnError false`)
@@ -80,8 +81,10 @@ Vorgeschlagene Reihenfolge, jeweils als eigener PR:
 3. ~~Berechtigungen + targetSdk 35~~ (erledigt, PR #5): `BLUETOOTH_CONNECT` und
    `POST_NOTIFICATIONS` werden in den Einstellungen angefragt, `<queries>` für startbare
    Apps. Autostart aus dem Hintergrund (ab Android 10) nur mit „Über anderen Apps
-   einblenden“, sonst Benachrichtigung zum Antippen. Offen: auf echtem Gerät testen,
-   Edge-to-Edge-Layouts.
+   einblenden“, sonst Benachrichtigung zum Antippen. Beim App-Start Hinweis, falls die
+   Erkennung an ist, aber die Berechtigung fehlt. Offen: auf echtem Gerät testen
+   (Android 12/13/14+, beide Wege), Edge-to-Edge-Layouts, ggf. CompanionDeviceManager
+   statt Overlay-Erlaubnis, `androidx.core` explizit als Abhängigkeit.
 4. **Spiele-Erkennung ersetzen:** statt Play-Store-Scraping
    `ApplicationInfo.category == CATEGORY_GAME` / `FLAG_IS_GAME` nutzen, Icons/Banner
    lokal aus dem PackageManager.
@@ -93,5 +96,6 @@ Vorgeschlagene Reihenfolge, jeweils als eigener PR:
 - Arbeit auf Feature-Branches, Änderungen per Pull Request gegen `master`.
 - Bestehender Code nutzt Tabs (teils gemischt mit Leerzeichen) – beim Bearbeiten
   den Stil der jeweiligen Datei beibehalten, keine reinen Formatierungs-Diffs.
-- Neue Strings immer in `values/strings.xml` **und** `values-de/strings.xml`.
+- Neue Strings immer in `values/strings.xml` **und** `values-de/strings.xml`;
+  deutsche Texte siezen (wie der Bestand).
 - Keine Signing-Keys oder Keystores ins Repo.
