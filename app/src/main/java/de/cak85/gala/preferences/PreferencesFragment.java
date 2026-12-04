@@ -1,5 +1,7 @@
 package de.cak85.gala.preferences;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
@@ -7,12 +9,15 @@ import android.bluetooth.BluetoothDevice;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.CheckBoxPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.provider.Settings;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -26,6 +31,10 @@ public class PreferencesFragment extends PreferenceFragment
 		implements SharedPreferences.OnSharedPreferenceChangeListener {
 
 	private static final int REQUEST_ENABLE_BT = 1;
+	private static final int REQUEST_BLUETOOTH_PERMISSIONS = 2;
+
+	/** Nach erteilter Berechtigung auch nach "Über anderen Apps einblenden" fragen? */
+	private boolean askForOverlayAfterPermission = false;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -84,6 +93,7 @@ public class PreferencesFragment extends PreferenceFragment
 			if (((CheckBoxPreference) findPreference(key)).isChecked()) {
 				findPreference(getActivity().getString(
 						R.string.pref_key_selected_bluetooth_devices)).setEnabled(true);
+				ensureBluetoothPermissionsAndPopulate(true);
 			} else {
 				//getActivity().stopService(serviceIntent);
 				findPreference(getActivity().getString(
@@ -150,6 +160,8 @@ public class PreferencesFragment extends PreferenceFragment
 		}
 	}
 
+	// Aufrufer stellen sicher, dass BLUETOOTH_CONNECT (ab Android 12) erteilt ist.
+	@SuppressLint("MissingPermission")
 	private void populateBluetoothDevicesList() {
 		BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
 		GalaMultiSelectListPreference bluetoothDevicesPref =
@@ -187,8 +199,87 @@ public class PreferencesFragment extends PreferenceFragment
 					(GalaMultiSelectListPreference) findPreference(getActivity().getString(
 							R.string.pref_key_selected_bluetooth_devices));
 			multiSelectListPreference.setEnabled(true);
-			populateBluetoothDevicesList();
+			ensureBluetoothPermissionsAndPopulate(false);
 		}
+	}
+
+	/**
+	 * Ab Android 12 braucht das Lesen der gekoppelten Geräte (und der Empfang von
+	 * ACL_CONNECTED) die Laufzeit-Berechtigung BLUETOOTH_CONNECT; ab Android 13 fragen wir
+	 * gleich mit nach Benachrichtigungen für den Start-Hinweis.
+	 */
+	private void ensureBluetoothPermissionsAndPopulate(boolean askForOverlay) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+				&& getActivity().checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+				!= PackageManager.PERMISSION_GRANTED) {
+			askForOverlayAfterPermission = askForOverlay;
+			List<String> permissions = new ArrayList<>();
+			permissions.add(Manifest.permission.BLUETOOTH_CONNECT);
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+			}
+			requestPermissions(permissions.toArray(new String[0]),
+					REQUEST_BLUETOOTH_PERMISSIONS);
+			return;
+		}
+		populateBluetoothDevicesList();
+		if (askForOverlay) {
+			maybeAskForOverlayPermission();
+		}
+	}
+
+	@Override
+	public void onRequestPermissionsResult(int requestCode, String[] permissions,
+	                                       int[] grantResults) {
+		if (requestCode != REQUEST_BLUETOOTH_PERMISSIONS) {
+			super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+			return;
+		}
+		boolean bluetoothGranted = false;
+		for (int i = 0; i < permissions.length && i < grantResults.length; i++) {
+			if (Manifest.permission.BLUETOOTH_CONNECT.equals(permissions[i])) {
+				bluetoothGranted = grantResults[i] == PackageManager.PERMISSION_GRANTED;
+			}
+		}
+		if (bluetoothGranted) {
+			populateBluetoothDevicesList();
+			if (askForOverlayAfterPermission) {
+				maybeAskForOverlayPermission();
+			}
+		} else {
+			// Ohne Berechtigung funktioniert die Erkennung nicht – Option wieder ausschalten.
+			((CheckBoxPreference) findPreference(getActivity()
+					.getString(R.string.pref_key_bluetooth_detection_service))).setChecked(false);
+			// Der Change-Listener ist hier evtl. noch nicht registriert (vor onResume).
+			findPreference(getActivity().getString(
+					R.string.pref_key_selected_bluetooth_devices)).setEnabled(false);
+			showErrorDialog(getActivity().getString(R.string.bluetooth_permission_denied));
+		}
+		askForOverlayAfterPermission = false;
+	}
+
+	/**
+	 * Ab Android 10 darf Gala sich beim Verbinden eines Controllers nur selbst öffnen, wenn
+	 * "Über anderen Apps einblenden" erlaubt ist; sonst gibt es nur eine Benachrichtigung.
+	 */
+	private void maybeAskForOverlayPermission() {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+				|| Settings.canDrawOverlays(getActivity())) {
+			return;
+		}
+		new AlertDialog.Builder(getActivity())
+				.setTitle(R.string.overlay_permission_title)
+				.setMessage(R.string.overlay_permission_message)
+				.setPositiveButton(R.string.open_settings, new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+								Uri.parse("package:" + getActivity().getPackageName()));
+						startActivity(intent);
+					}
+				})
+				.setNegativeButton(R.string.not_now, null)
+				.show();
 	}
 
 	@Override

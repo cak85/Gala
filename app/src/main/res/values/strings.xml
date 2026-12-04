@@ -56,4 +56,12 @@
     <string name="pref_key_general_start_immediately_sum_false">Clicking a game entry opens a details view.</string>
     <string name="pref_key_general_start_immediately_sum_true">Clicking a game entry directly starts the game.</string>
     <string name="pref_key_general_start_immediately_title">Click Behaviour</string>
+    <string name="bluetooth_permission_denied">Without the Bluetooth permission GaLa cannot see your paired devices.</string>
+    <string name="overlay_permission_title">Allow automatic start</string>
+    <string name="overlay_permission_message">Android only lets GaLa open itself when a controller connects if GaLa may display over other apps. Otherwise GaLa shows a notification you can tap.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="not_now">Not now</string>
+    <string name="notification_channel_controller">Controller connected</string>
+    <string name="notification_controller_connected_title">%1$s connected</string>
+    <string name="notification_controller_connected_text">Tap to open GaLa</string>
 </resources>

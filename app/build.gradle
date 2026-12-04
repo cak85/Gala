@@ -7,9 +7,7 @@ android {
     defaultConfig {
         applicationId "de.cak85.gala"
         minSdkVersion 16
-        // Bewusst noch 29: Ab 31 sind neue Bluetooth- und Paket-Sichtbarkeits-
-        // Berechtigungen nötig (Schritt 3 im Modernisierungsplan).
-        targetSdkVersion 29
+        targetSdkVersion 35
         versionCode 10
         versionName "1.1.8"
     }

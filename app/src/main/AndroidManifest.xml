@@ -2,8 +2,28 @@
 <manifest
           xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <!-- Bluetooth: bis Android 11 die alte Berechtigung, ab Android 12 BLUETOOTH_CONNECT
+         (Laufzeit-Berechtigung, wird in den Einstellungen angefragt). -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Hinweis-Benachrichtigung, wenn Gala nicht direkt gestartet werden darf (ab Android 13
+         Laufzeit-Berechtigung). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- "Über anderen Apps einblenden": erlaubt ab Android 10 den automatischen Start aus
+         dem Hintergrund, wenn ein Controller verbunden wird. Vom Nutzer freizugeben. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+
+    <!-- Paket-Sichtbarkeit (ab Android 11): alle startbaren Apps, damit Gala installierte
+         Spiele findet. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
